@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Lila</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>محاكاة شات الحب</title>
+
+    <style>
+
+        body {
+
+            font-family: 'Arial', sans-serif;
+
+            background-color: #f4f4f9;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            min-height: 100vh;
+
+            margin: 0;
+
+        }
+
+        .container {
+
+            width: 90%;
+
+            max-width: 500px;
+
+            background-color: #fff;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+        }
+
+        #gender-selection {
+
+            text-align: center;
+
+            margin-bottom: 20px;
+
+        }
+
+        .chat-box {
+
+            border: 1px solid #ddd;
+
+            height: 350px;
+
+            overflow-y: auto;
+
+            padding: 10px;
+
+            margin-bottom: 10px;
+
+            border-radius: 8px;
+
+            background-color: #e5ddd5; /* خلفية محادثة */
+
+        }
+
+        .message {
+
+            max-width: 80%;
+
+            padding: 8px 12px;
+
+            border-radius: 15px;
+
+            margin-bottom: 8px;
+
+            font-size: 14px;
+
+        }
+
+        .user-message {
+
+            background-color: #dcf8c6; /* لون رسالة المستخدم */
+
+            float: right;
+
+            clear: both;
+
+        }
+
+        .bot-message {
+
+            background-color: #ffffff; /* لون رسالة الطرف الآخر */
+
+            float: left;
+
+            clear: both;
+
+            border: 1px solid #eee;
+
+        }
+
+        .input-area {
+
+            display: flex;
+
+        }
+
+        #user-input {
+
+            flex-grow: 1;
+
+            padding: 10px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 5px 0 0 5px;
+
+            font-size: 16px;
+
+        }
+
+        #send-button {
+
+            background-color: #075e54;
+
+            color: white;
+
+            border: none;
+
+            padding: 10px 15px;
+
+            cursor: pointer;
+
+            border-radius: 0 5px 5px 0;
+
+            transition: background-color 0.3s;
+
+        }
+
+        #send-button:hover {
+
+            background-color: #054f42;
+
+        }
+
+        h2 {
+
+            text-align: center;
+
+            color: #333;
+
+        }
+
+        /* إخفاء واجهة الدردشة حتى يتم اختيار الجنس */
+
+        #chat-interface { display: none; }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="gender-selection">
+
+        <h2>اختر جنسك لتبدأ الدردشة</h2>
+
+        <button onclick="selectGender('male')">أنا ذكر 👦</button>
+
+        <button onclick="selectGender('female')">أنا أنثى 👧</button>
+
+    </div>
+
+    <div id="chat-interface">
+
+        <h2><span id="partner-name"></span></h2>
+
+        <div class="chat-box" id="chat-box">
+
+            </div>
+
+        <div class="input-area">
+
+            <input type="text" id="user-input" placeholder="اكتب رسالتك..." onkeypress="if(event.keyCode == 13) sendMessage()">
+
+            <button id="send-button" onclick="sendMessage()">إرسال</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    let userGender = null;
+
+    let partnerName = '';
+
+    const chatBox = document.getElementById('chat-box');
+
+    // تحديد أسماء الشركاء حسب الاختيار
+
+    const names = {
+
+        male: "ليلى (الطرف الآخر)", // إذا كان المستخدم ذكرًا، شريكته أنثى
+
+        female: "عمر (الطرف الآخر)" // إذا كان المستخدم أنثى، شريكها ذكر
+
+    };
+
+    // قاعدة بيانات الردود التلقائية (ردود بسيطة ومحايدة)
+
+    const responses = {
+
+        // الردود لأسئلة تقارب الحب
+
+        'كيف حالك': 'أنا بخير بوجودك! وأنت؟',
+
+        'ماذا تفعل': 'كنت أفكر بك فقط، ما الذي تفعله أنت الآن؟',
+
+        'احبك': 'هذا الكلام أسعدني جداً! هل تقصد ذلك حقاً؟',
+
+        'احبك جدا': 'مشاعرك رائعة! أنا أيضاً...',
+
+        'هل تحبني': 'بالتأكيد! مشاعري صادقة تجاهك.',
+
+        'كم عمرك': 'العمر مجرد رقم... الأهم هو مشاعرنا، أليس كذلك؟',
+
+        'هل انت مرتبط': 'لا، قلبي ملك لشخص واحد الآن، وهو أنت.',
+
+        'صباح الخير': 'صباح النور والجمال يا أغلى الناس.',
+
+        'مساء الخير': 'مساء السعادة! كيف كان يومك؟',
+
+        // الرد الافتراضي
+
+        'default': 'حديثك مريح جداً. هل لديك أي شيء آخر تود مشاركته؟'
+
+    };
+
+    function selectGender(gender) {
+
+        userGender = gender;
+
+        partnerName = (gender === 'male') ? names.male : names.female;
+
+        // إخفاء الاختيار وعرض واجهة الدردشة
+
+        document.getElementById('gender-selection').style.display = 'none';
+
+        document.getElementById('chat-interface').style.display = 'block';
+
+        document.getElementById('partner-name').textContent = partnerName;
+
+        // إرسال أول رسالة ترحيب من الطرف الآخر
+
+        const initialMessage = (gender === 'male')
+
+            ? 'مرحباً بك يا حبيبي! أنا ليلى. كيف بدأت يومك؟'
+
+            : 'أهلاً يا جميلتي! أنا عمر. سعيد جداً بمحادثتك.';
+
+        
+
+        appendMessage(initialMessage, 'bot');
+
+    }
+
+    function appendMessage(text, type) {
+
+        const messageDiv = document.createElement('div');
+
+        messageDiv.classList.add('message');
+
+        
+
+        if (type === 'user') {
+
+            messageDiv.classList.add('user-message');
+
+        } else {
+
+            messageDiv.classList.add('bot-message');
+
+        }
+
+        
+
+        messageDiv.textContent = text;
+
+        chatBox.appendChild(messageDiv);
+
+        
+
+        // التمرير لأسفل لرؤية آخر رسالة
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+
+    function sendMessage() {
+
+        const inputField = document.getElementById('user-input');
+
+        const userText = inputField.value.trim();
+
+        if (userText === '') {
+
+            return; // لا ترسل رسالة فارغة
+
+        }
+
+        // 1. عرض رسالة المستخدم
+
+        appendMessage(userText, 'user');
+
+        
+
+        // 2. إفراغ حقل الإدخال
+
+        inputField.value = '';
+
+        // 3. توليد الرد التلقائي
+
+        setTimeout(() => {
+
+            const botResponse = generateBotResponse(userText);
+
+            appendMessage(botResponse, 'bot');
+
+        }, 1000); // تأخير ثانية لمحاكاة الكتابة
+
+    }
+
+    function generateBotResponse(userText) {
+
+        // تحويل رسالة المستخدم إلى حروف صغيرة وإزالة المسافات للبحث
+
+        const cleanedText = userText.toLowerCase().trim().replace(/[^أ-يa-z0-9\s]/g, '');
+
+        // البحث في الردود
+
+        for (const key in responses) {
+
+            if (cleanedText.includes(key.toLowerCase())) {
+
+                return responses[key];
+
+            }
+
+        }
+
+        
+
+        // العودة للرد الافتراضي
+
+        return responses['default'];
+
+    }
+
+</script>
+
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
